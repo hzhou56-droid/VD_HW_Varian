@@ -1,0 +1,3 @@
+query_set,n_queries,cos_to_base_mean,top1_cos_mean,top10_cos_mean,spread_1_to_10_median,margin_10_to_11_median,distinct_base_in_top10,top1pct_base_share_of_top10_slots,max_occurrence_in_top10
+image,1690,0.847163,0.92934,0.888513,0.0345736,0.00105783,2437,0.0515976,59
+text,5162,0.260314,0.292081,0.27755,0.0133705,0.000439689,2333,0.133921,519

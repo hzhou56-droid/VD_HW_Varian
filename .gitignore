@@ -218,3 +218,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project: generated data, embeddings, indexes and model outputs (rebuilt by the scripts)
+artifacts/
+
+# Personal task list (not part of the submission)
+TODO.md

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pathrag"
+version = "0.1.0"
+description = "PathVQA image retrieval with PLIP embeddings and FAISS vector stores"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "pandas",
+    "pyarrow",
+    "pillow",
+    "torch>=2.6",
+    "transformers",
+    "datasets",
+    "huggingface_hub",
+    "faiss-cpu",
+    "matplotlib",
+    "tqdm",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
