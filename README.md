@@ -114,13 +114,14 @@ broken by retrieval rank); $A(x)$ is the set of all answers in the retrieved con
 covered QA pairs:
 
 ```math
-E(x, q) = \{a' : (q', a') \in P(r),\ r \in R(x),\ q' = q\}, \qquad v(x, q) = \operatorname{mode} E(x, q),
+E(x, q) = \{a' : (q', a') \in P(r),\ r \in R(x),\ q' = q\},
+\qquad v(x, q) = \mathrm{mode}(E(x, q)).
 ```
 
 ```math
-A(x) = \{a' : (q', a') \in P(r),\ r \in R(x)\}, \qquad C = \{(x, q, a) \in \mathcal{T} : E(x, q) \neq \emptyset\}.
+A(x) = \{a' : (q', a') \in P(r),\ r \in R(x)\},
+\qquad C = \{(x, q, a) \in \mathcal{T} : E(x, q) \neq \emptyset\}.
 ```
-
 **Metrics.** With $\mathbf{1}[\cdot]$ the indicator function:
 
 ```math
