@@ -388,4 +388,4 @@ The author attested the AI was used under the AI policy. Under Hongliang Zhou’
 
 Claude also assisted with writing. When difficulties arose, Zhou consulted Claude for suggestions, explanations of the documentation, and guidance on specific tasks. GPT helped edit this documentation and README file.
 
-Hongliang Zhou decided the core experimental design, wrote the entire core implementation, including the core functions in indexes.py, rag.py, retrieval.py, store.py, build_index.py, and embed_images.py, as well as the main function in buid_corpus.py.
+Hongliang Zhou decided the core experimental design, wrote the entire core implementation, including but not restricted to the core functions in indexes.py, rag.py, retrieval.py, store.py, build_index.py, and embed_images.py, as well as the main function in buid_corpus.py.
