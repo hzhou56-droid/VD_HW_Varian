@@ -85,36 +85,3 @@ def query_sheet(query_tile: Image.Image, query_caption: list[str],
     out_path.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out_path)
     return out_path
-
-
-def pair_sheets(pairs: list[tuple[Image.Image, Image.Image, list[str]]], out_dir, prefix: str = "pairs",
-                cols: int = 3, rows: int = 4) -> list[Path]:
-    """[left | right] pairs with captions, cols x rows pairs per sheet, saved as <prefix>_01.png, ..."""
-    font = load_font()
-    out_dir = Path(out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
-    inner = 6
-    pair_w = 2 * TILE + inner
-    n_lines = max([len(c) for _, _, c in pairs], default=1)
-    cell_h = TILE + 8 + n_lines * LINE_H
-    per_sheet = cols * rows
-    paths = []
-    for s in range(math.ceil(len(pairs) / per_sheet)):
-        chunk = pairs[s * per_sheet:(s + 1) * per_sheet]
-        n_rows = math.ceil(len(chunk) / cols)
-        width = 2 * MARGIN + cols * pair_w + (cols - 1) * 2 * GAP
-        height = 2 * MARGIN + n_rows * cell_h + (n_rows - 1) * GAP
-        sheet = Image.new("RGB", (width, height), "white")
-        draw = ImageDraw.Draw(sheet)
-        for k, (left, right, caption) in enumerate(chunk):
-            r, c = divmod(k, cols)
-            x = MARGIN + c * (pair_w + 2 * GAP)
-            y = MARGIN + r * (cell_h + GAP)
-            _paste(sheet, draw, fit_tile(left), x, y)
-            _paste(sheet, draw, fit_tile(right), x + TILE + inner, y)
-            for j, line in enumerate(caption):
-                draw.text((x, y + TILE + 6 + j * LINE_H), line, fill="black", font=font)
-        path = out_dir / f"{prefix}_{s + 1:02d}.png"
-        sheet.save(path)
-        paths.append(path)
-    return paths

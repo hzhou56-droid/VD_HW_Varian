@@ -1,0 +1,13 @@
+subset,source,questions,n_qa,n_images,coverage,vote_accuracy_when_covered,vote_correct_overall,open_hit
+all,random,open,3357,849,0.6664,0.0545,0.0363,0.0953
+all,random,yes/no,3362,839,0.0402,0.9333,0.0375,
+all,retrieved,open,3357,849,0.7444,0.4310,0.3208,0.4850
+all,retrieved,yes/no,3362,839,0.2394,0.9913,0.2374,
+near-duplicate,random,open,907,209,0.7420,0.0609,0.0452,0.1092
+near-duplicate,random,yes/no,886,206,0.0474,0.9524,0.0451,
+near-duplicate,retrieved,open,907,209,0.8412,0.5190,0.4366,0.6395
+near-duplicate,retrieved,yes/no,886,206,0.3386,0.9867,0.3341,
+other,random,open,2450,640,0.6384,0.0518,0.0331,0.0902
+other,random,yes/no,2476,633,0.0376,0.9247,0.0347,
+other,retrieved,open,2450,640,0.7086,0.3923,0.2780,0.4278
+other,retrieved,yes/no,2476,633,0.2040,0.9941,0.2027,

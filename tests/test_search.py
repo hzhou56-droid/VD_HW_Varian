@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 from pathrag import config
-from test_retrieval import leakage_check, self_check
+from test_retrieval import self_check
 from pathrag.data import open_rgb
 from pathrag.retrieval import Retriever
 from pathrag.viz import fit_tile, query_sheet, text_tile
@@ -67,21 +67,6 @@ def run_checks(args):
         print(f"{preprocess:<4} top-1 is itself for {res['fraction']:.4%} of {res['n']} "
               f"{status(res['fraction'] == 1.0)}" + (f"; misses (query, got): {res['misses'][:10]}" if res["misses"] else ""))
 
-    print(f"\n== Leakage check ({args.preprocess} embeddings, flat store, threshold {args.threshold}) ==")
-    res = leakage_check(args.preprocess, args.threshold)
-    if res["status"] == "missing":
-        print(f"MISSING INPUT: {res['path']} not found, so leak labels are empty; check not run. "
-              f"({res['n_above_threshold']} validation/test images have top-1 cosine >= {args.threshold}.)")
-        return
-    for split, a in res["agreement"].items():
-        print(f"{split:<10} same_picture images whose top-1 train neighbour is the labelled train image: "
-              f"{a['top1_is_labelled_train']}/{a['same_picture']} ({a['fraction']:.1%})")
-    print(f"{res['n_above_threshold']} validation/test images have top-1 cosine >= {args.threshold}; "
-          f"{res['n_flagged']} of them are not labelled same_picture/likely_same")
-    print(f"-> {Path(res['csv']).relative_to(config.PROJECT_ROOT).as_posix()}")
-    for s in res["sheets"]:
-        print(f"-> {s.relative_to(config.PROJECT_ROOT).as_posix()}")
-
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0],
@@ -90,13 +75,12 @@ def main():
     mode.add_argument("--row", type=int, help="dataset row in --split (mapped to its image)")
     mode.add_argument("--image", type=Path, help="query image file")
     mode.add_argument("--text", help="text query (PLIP text embedding vs the image index)")
-    mode.add_argument("--checks", action="store_true", help="run the self-check and leakage check")
+    mode.add_argument("--checks", action="store_true", help="run the retrieval self-check")
     parser.add_argument("--split", choices=config.SPLITS)
     parser.add_argument("--k", type=int, default=config.DEFAULT_K)
     parser.add_argument("--index", choices=["flat", "hnsw"], default="flat")
     parser.add_argument("--preprocess", choices=config.PREPROCESS_MODES, default=config.DEFAULT_PREPROCESS)
     parser.add_argument("--name", help="contact sheet name (default derived from the query)")
-    parser.add_argument("--threshold", type=float, default=0.95, help="cosine threshold for --checks")
     args = parser.parse_args()
     if args.row is not None and args.split is None:
         parser.error("--row requires --split")

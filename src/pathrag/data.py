@@ -1,4 +1,4 @@
-"""PathVQA corpus: unique images, QA tables and leakage labels."""
+"""PathVQA corpus: unique images and QA tables."""
 from __future__ import annotations
 
 import hashlib
@@ -16,8 +16,6 @@ from . import config
 PIL_EXT = {"JPEG": "jpg", "PNG": "png", "GIF": "gif", "BMP": "bmp", "TIFF": "tif", "WEBP": "webp"}
 IMAGE_COLUMNS = ["image_id", "split", "first_row", "n_qa", "width", "height", "mode", "path"]
 QA_COLUMNS = ["row", "image_id", "question", "answer", "answer_type"]
-LEAK_COLUMNS = ["leak_label", "leak_train_image_id"]
-PAIR_COLUMNS = ["split", "row", "train_row", "distance", "label", "confidence", "note"]
 
 
 @dataclass(frozen=True)
@@ -129,55 +127,6 @@ def build_split_tables(ds, split: str, cache: DecodeCache, images_dir: Path = co
     images_df = pd.DataFrame(list(images.values()), columns=IMAGE_COLUMNS)
     qa_df = pd.DataFrame(qa_rows, columns=QA_COLUMNS)
     return images_df, qa_df
-
-
-def attach_leakage(tables: dict[str, pd.DataFrame], csv_path: Path = config.LEAKAGE_PAIRS_CSV) -> dict:
-    """Add leak_label and leak_train_image_id to the validation and test image tables (in place).
-
-
-    Pairs are matched on the first row index of the image within its split.
-    Returns a status dict: {"status": "ok" | "missing", "problems": [...]}.
-    """
-    for split in config.QUERY_SPLITS:
-        for col in LEAK_COLUMNS:
-            tables[split][col] = ""
-
-    csv_path = Path(csv_path)
-    if not csv_path.exists():
-        return {"status": "missing", "path": str(csv_path), "problems": []}
-
-    pairs = pd.read_csv(csv_path)
-    missing_cols = [c for c in PAIR_COLUMNS if c not in pairs.columns]
-    if missing_cols:
-        raise ValueError(f"{csv_path} is missing columns {missing_cols}")
-
-    problems = []
-    train_id_by_row = dict(zip(tables[config.KB_SPLIT]["first_row"], tables[config.KB_SPLIT]["image_id"]))
-    for split in config.QUERY_SPLITS:
-        table = tables[split]
-        index_by_row = dict(zip(table["first_row"], table.index))
-        sub = pairs[pairs["split"] == split]
-        dup = sub[sub.duplicated("row", keep=False)]
-        if len(dup):
-            problems.append(f"{split}: duplicate rows in CSV: {sorted(dup['row'].unique().tolist())}")
-        for p in sub.itertuples(index=False):
-            label = str(p.label).strip().lower()
-            idx = index_by_row.get(int(p.row))
-            train_id = train_id_by_row.get(int(p.train_row))
-            if label not in config.LEAK_LABELS:
-                problems.append(f"{split} row {p.row}: unknown label {p.label!r}")
-            if idx is None:
-                problems.append(f"{split} row {p.row}: not the first row of any {split} image")
-                continue
-            if train_id is None:
-                problems.append(f"{split} row {p.row}: train_row {p.train_row} is not the first row of a train image")
-                continue
-            table.loc[idx, "leak_label"] = label
-            table.loc[idx, "leak_train_image_id"] = train_id
-    other = sorted(set(pairs["split"]) - set(config.QUERY_SPLITS))
-    if other:
-        problems.append(f"CSV has rows for unexpected splits: {other}")
-    return {"status": "ok", "path": str(csv_path), "pairs": len(pairs), "problems": problems}
 
 
 def load_images(split: str) -> pd.DataFrame:
