@@ -3,7 +3,7 @@
 **CS 594: Vector Databases, Programming Project** · University of Illinois Chicago · Fall 2026 ·
 Instructor: A. Asudeh · https://asudeh.github.io/teaching/archive/cs594fall26
 
-**Demo video:** See the course website.
+**Demo video:** See [the course website.](https://drive.google.com/file/d/12O8lJZ1yzO61wwg3e1MSTLJ08R6CFc24/view?usp=drive_link)
 
 ## 1. Team and contributions
 
